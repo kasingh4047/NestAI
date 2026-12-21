@@ -1,0 +1,90 @@
+name: Security scan
+
+# Checks the frontend and backend libraries for known security vulnerabilities.
+# Runs on every push and pull request, and once a week so that newly reported
+# vulnerabilities are caught even when the code has not changed.
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-npm-audit:
+    name: Frontend - npm audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Save full audit report
+        run: npm audit --json > npm-audit-report.json || true
+
+      - name: Upload npm audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: frontend/npm-audit-report.json
+
+      # Fails the job when a high or critical vulnerability is found.
+      - name: npm audit (fail on high or critical)
+        run: npm audit --audit-level=high
+
+  backend-dependency-check:
+    name: Backend - OWASP Dependency-Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Make Maven wrapper executable
+        run: chmod +x mvnw
+
+      # The vulnerability database is large; caching it makes later runs much faster.
+      - name: Cache vulnerability database
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: dependency-check-data-${{ github.run_id }}
+          restore-keys: dependency-check-data-
+
+      # Fails the job when a library has a vulnerability with CVSS score 7 or higher (high or critical).
+      # Optional: add a free NVD API key (https://nvd.nist.gov/developers/request-an-api-key)
+      # as a repository secret named NVD_API_KEY to make the database download much faster.
+      - name: Run OWASP Dependency-Check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: >
+          ./mvnw -B org.owasp:dependency-check-maven:13.1.0:check
+          -Dformats=HTML,JSON
+          -DfailBuildOnCVSS=7
+          -DnvdApiKey="$NVD_API_KEY"
+
+      - name: Upload Dependency-Check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: |
+            backend/target/dependency-check-report.html
+            backend/target/dependency-check-report.json

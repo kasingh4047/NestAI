@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* NestAI design tokens */
+@theme {
+  --color-forest: #263b32;
+  --color-forest-dark: #1b2b24;
+  --color-forest-soft: #3d5a4c;
+  --color-sage: #a9b9a5;
+  --color-sage-light: #e4eae2;
+  --color-sage-lighter: #f0f3ee;
+  --color-beige: #f7f4ee;
+  --color-beige-dark: #ede7dc;
+  --color-sand: #e7e1d6;
+  --color-gold: #c5a46d;
+  --color-gold-light: #f4ecdd;
+  --color-charcoal: #292d2b;
+  --color-muted: #737b76;
+  --color-line: #e7e3db;
+  --color-danger: #b4483c;
+  --color-danger-light: #f8e9e6;
+  --color-success: #3f7a55;
+  --color-success-light: #e5f1e8;
+  --color-warning: #a8741f;
+  --color-warning-light: #fbf1dc;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --shadow-soft: 0 1px 2px rgb(41 45 43 / 0.04), 0 8px 24px -12px rgb(41 45 43 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(41 45 43 / 0.05), 0 18px 40px -18px rgb(38 59 50 / 0.35);
+
+  --animate-fade-in: fade-in 0.25s ease-out;
+  --animate-slide-up: slide-up 0.3s ease-out;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-beige font-sans text-charcoal;
+  }
+  h1, h2, h3, h4 {
+    @apply text-forest;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+}
+
+@layer components {
+  .skeleton {
+    background: linear-gradient(90deg, #efebe4 0px, #f8f6f2 120px, #efebe4 240px);
+    background-size: 800px 100%;
+    @apply animate-shimmer rounded-xl;
+  }
+}

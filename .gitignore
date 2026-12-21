@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+target/
+
+# Secrets and local settings (API keys live in backend/config/application.properties)
+.env
+.env.*
+!.env.example
+backend/config/
+*.local
+
+# Generated AI images and runtime data
+backend/storage/
+storage/
+
+# Logs and editor files
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
