@@ -74,11 +74,17 @@ jobs:
       - name: Run OWASP Dependency-Check
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: >
-          ./mvnw -B org.owasp:dependency-check-maven:13.1.0:check
-          -Dformats=HTML,JSON
-          -DfailBuildOnCVSS=7
-          -DnvdApiKey="$NVD_API_KEY"
+        run: |
+          KEY_ARG=""
+          if [ -n "$NVD_API_KEY" ]; then
+            KEY_ARG="-DnvdApiKey=$NVD_API_KEY"
+          else
+            echo "::warning::NVD_API_KEY secret is not set; the vulnerability database download will be slow."
+          fi
+          ./mvnw -B org.owasp:dependency-check-maven:13.1.0:check \
+            -Dformats=HTML,JSON \
+            -DfailBuildOnCVSS=7 \
+            $KEY_ARG
 
       - name: Upload Dependency-Check report
         if: always()
